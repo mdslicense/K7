@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Kontrak Konsinyasi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1b; --muted:#6b6a65; --line:#e3e1db;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --ok:#17794a; --warn:#a15c00; --bad:#b3261e;
+  --ok-bg:#e3f4ea; --warn-bg:#fdf0d9; --bad-bg:#fbe5e3; --info-bg:#e6edfc; --gray-bg:#eeede9;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#141413; --card:#1e1e1c; --ink:#ecebe6; --muted:#a09f98; --line:#34332f;
+  --accent:#7aa2ff; --accent-ink:#0b1020; --ok:#5fd39a; --warn:#f0b35a; --bad:#ff8f86;
+  --ok-bg:#16301f; --warn-bg:#352a12; --bad-bg:#3a1c1a; --info-bg:#1b2745; --gray-bg:#2a2927;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:17px;margin:0 0 12px} h3{font-size:15px;margin:16px 0 6px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:hover{filter:brightness(.97)}
+input[type=date],select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--info-bg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:3px 10px;border-radius:99px;font-size:13px;background:var(--gray-bg)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.no{background:var(--bad-bg);color:var(--bad)}
+.msg{padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.msg.err{background:var(--bad-bg);color:var(--bad)} .msg.warn{background:var(--warn-bg);color:var(--warn)} .msg.info{background:var(--info-bg)}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.maps label{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.req{color:var(--bad)}
+details>summary{cursor:pointer;font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--gray-bg);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:22px} .stat span{color:var(--muted);font-size:13px}
+.bar{display:grid;grid-template-columns:260px 1fr 40px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+td.n,th.n{text-align:right} td.wrap{white-space:normal;min-width:240px}
+th{background:var(--gray-bg);position:sticky;top:0}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-ok{background:var(--ok-bg);color:var(--ok)} .t-warn{background:var(--warn-bg);color:var(--warn)}
+.t-bad{background:var(--bad-bg);color:var(--bad)} .t-info{background:var(--info-bg);color:var(--accent)} .t-gray{background:var(--gray-bg);color:var(--muted)}
+.brief{background:#fff;color:#1d1d1b;border:1px solid var(--line);border-radius:12px;padding:28px 32px;margin-bottom:18px}
+.brief h2{font-size:20px;margin:0}
+.brief .meta{color:#6b6a65;font-size:13px;margin-bottom:14px}
+.brief table th{background:#f0efeb;position:static} .brief td,.brief th{border-color:#e3e1db}
+.brief ol{padding-left:20px} .brief li{margin:6px 0}
+.walk{border:2px solid #b3261e;border-radius:10px;padding:12px 14px;margin-top:14px;background:#fdf3f2}
+.walk .lbl{color:#b3261e;font-weight:700;font-size:13px;letter-spacing:.02em}
+.leverage{background:#fdf0d9;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:14px}
+.hidden{display:none}
+@media (max-width:640px){.bar{grid-template-columns:1fr 1fr 32px}.maps label{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  .wrap>*:not(#results), #results>*:not(#panel-brief){display:none!important}
+  #results,#panel-brief{display:block!important}
+  .wrap{padding:0;max-width:none}
+  .brief{border:none;padding:0;margin:0;break-after:page;page-break-after:always;border-radius:0}
+  .brief:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Review Kontrak Konsinyasi</h1>
+  <p class="sub">Unggah data kontrak, penjualan, dan benchmark. Semua angka dihitung deterministik di browser Anda (tidak ada data yang dikirim keluar), lalu dirangkum menjadi Excel hasil review dan brief negosiasi satu halaman per brand prioritas.</p>
+
+  <div class="card">
+    <h2>1. Unggah data</h2>
+    <div class="drop" id="drop">Tarik file ke sini, atau klik untuk memilih<br><small>Satu file Excel dengan sheet <b>kontrak</b>, <b>penjualan</b>, <b>benchmark</b> (atau tiga CSV bernama sama)</small></div>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv" multiple class="hidden">
+    <div class="chips" id="chips"></div>
+    <div class="row" style="margin-top:14px">
+      <label>Tanggal review <input type="date" id="reviewDate"></label>
+      <button id="btnSample">Muat data contoh</button>
+      <button id="btnSampleDl">Unduh contoh_data.xlsx</button>
+      <button class="primary" id="btnRun">Jalankan review</button>
+    </div>
+    <div id="msgs"></div>
+  </div>
+
+  <div class="card hidden" id="mapCard">
+    <details open>
+      <summary>2. Periksa pemetaan kolom</summary>
+      <p class="sub" style="margin:8px 0">Kolom dipetakan otomatis. Pastikan sudah benar sebelum angka dipakai; ubah lewat dropdown bila keliru, lalu jalankan ulang.</p>
+      <div class="maps" id="maps"></div>
+      <div id="unitFallback" class="hidden" style="margin-top:8px">Kolom satuan luas tidak ada. Semua luas dalam:
+        <select id="unitSel"><option value="">— pilih —</option><option value="m2">m²</option><option value="sqft">sqft</option></select></div>
+    </details>
+  </div>
+
+  <div id="results" class="hidden">
+    <div class="tabs">
+      <button class="tab on" data-tab="ringkasan">Ringkasan</button>
+      <button class="tab" data-tab="hasil">Hasil Review</button>
+      <button class="tab" data-tab="brief">Brief Negosiasi</button>
+    </div>
+    <div id="panel-ringkasan"></div>
+    <div id="panel-hasil" class="hidden"></div>
+    <div id="panel-brief" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+/* ===== Parameter terpusat (ubah di sini) ===== */
+const CONFIG = {
+  SCOPE_DAYS: 90, PROD_MONTHS: 6, MG_MONTHS: 3, NEW_MONTHS: 6,
+  T_LOW: 0.6, T_MID: 0.8, T_HIGH: 1.2, SQFT_PER_M2: 10.7639,
+  // asumsi untuk angka usulan di brief
+  MG_RATIO: 0.7, MARGIN_STEP: 0.02, ADD_AREA: 0.2
+};
+const REC = {
+  BARU:'Perpanjang sementara 6 bulan', TAMBAH:'Perpanjang + usulkan tambah area', PERPANJANG:'Perpanjang',
+  RENEGO_MARGIN:'Perpanjang dengan renegosiasi margin', RENEGO:'Renegosiasi (area/margin)',
+  KELUAR:'Tidak diperpanjang / kurangi area', NA:'Tidak dapat ditentukan (cek data)'
+};
+const REC_ORDER = [REC.TAMBAH,REC.PERPANJANG,REC.RENEGO_MARGIN,REC.RENEGO,REC.KELUAR,REC.BARU,REC.NA];
+const REC_TAG = {[REC.TAMBAH]:'t-ok',[REC.PERPANJANG]:'t-ok',[REC.RENEGO_MARGIN]:'t-warn',[REC.RENEGO]:'t-warn',[REC.KELUAR]:'t-bad',[REC.BARU]:'t-info',[REC.NA]:'t-gray'};
+
+const FIELDS = {
+  kontrak:[
+    {k:'brand',l:'Brand',req:1,al:['brand','merk','namabrand','tenant']},
+    {k:'kategori',l:'Kategori',req:1,al:['kategori','category','kat']},
+    {k:'satuan_luas',l:'Satuan luas (m2/sqft)',req:0,al:['satuanluas','satuan','unit','uom']},
+    {k:'tanggal_mulai',l:'Tanggal mulai',req:0,al:['tanggalmulai','tglmulai','mulai','startdate','awalkontrak']},
+    {k:'tanggal_berakhir',l:'Tanggal berakhir',req:1,al:['tanggalberakhir','tglakhir','tanggalakhir','akhirkontrak','enddate','berakhir','tglberakhir','expiry']},
+    {k:'luas',l:'Luas',req:1,al:['luas','area','luasarea']},
+    {k:'margin_mds',l:'Margin MDS',req:1,al:['marginmds','margin','marginmdspct']},
+    {k:'minimum_guarantee',l:'Minimum guarantee (MG)',req:0,al:['minimumguarantee','mgbln','mgperbulan','mg']}
+  ],
+  penjualan:[
+    {k:'brand',l:'Brand',req:1,al:['brand','merk','namabrand','tenant']},
+    {k:'bulan',l:'Bulan',req:1,al:['bulan','periode','month','bln','tanggal']},
+    {k:'penjualan',l:'Penjualan (Rp)',req:1,al:['penjualan','sales','omzet','nilaipenjualan','revenue']}
+  ],
+  benchmark:[
+    {k:'kategori',l:'Kategori',req:1,al:['kategori','category','kat']},
+    {k:'benchmark_produktivitas',l:'Benchmark produktivitas (Rp/m2/bln)',req:1,al:['benchmarkproduktivitas','benchmark','produktivitas']},
+    {k:'margin_minimum',l:'Margin minimum (%)',req:1,al:['marginminimum','marginmin','minmargin','minimummargin']}
+  ]
+};
+const SHEET_LABEL = {kontrak:'kontrak',penjualan:'penjualan',benchmark:'benchmark'};
+
+/* ===== Util ===== */
+const $ = s=>document.querySelector(s);
+const nz = s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc = s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAY = 86400000, U=(y,m,d)=>Date.UTC(y,m,d);
+const mkOf = ts=>{const d=new Date(ts);return d.getUTCFullYear()*12+d.getUTCMonth()};
+const mkStart = mk=>U(Math.floor(mk/12),mk%12,1);
+const mkEnd = mk=>mkStart(mk+1)-DAY;
+const fmtDate = ts=>new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const fmtMonth = mk=>new Date(mkStart(mk)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
+const rp = n=>n==null||isNaN(n)?'—':'Rp '+Math.round(n).toLocaleString('id-ID');
+const pct = n=>n==null||isNaN(n)?'—':(n*100).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const num = (n,d=1)=>n==null||isNaN(n)?'—':n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const r1m = x=>Math.round(x/1e6)*1e6;
+
+function toNum(v){
+  if(v===''||v==null) return null;
+  if(typeof v==='number') return isFinite(v)?v:null;
+  let s=String(v).replace(/rp|idr|%|\s/gi,'');
+  if(!s) return null;
+  const hasD=s.includes('.'), hasC=s.includes(',');
+  if(hasD&&hasC){ s = s.lastIndexOf('.')>s.lastIndexOf(',') ? s.replace(/,/g,'') : s.replace(/\./g,'').replace(',','.'); }
+  else if(hasD){ if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); }
+  else if(hasC){ s = /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g,'') : s.replace(',','.'); }
+  const n=Number(s); return isFinite(n)?n:null;
+}
+function toDate(v){
+  if(v===''||v==null) return null;
+  if(v instanceof Date){ if(isNaN(v)) return null; const t=new Date(v.getTime()+6*3600e3); return U(t.getFullYear(),t.getMonth(),t.getDate()); }
+  if(typeof v==='number'){ if(v>20000&&v<80000){const p=XLSX.SSF.parse_date_code(v);return U(p.y,p.m-1,p.d);} return null; }
+  const s=String(v).trim(); let m;
+  if((m=s.match(/^(\d{4})[-\/](\d{1,2})(?:[-\/](\d{1,2}))?/))) return U(+m[1],+m[2]-1,m[3]?+m[3]:1);
+  if((m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) return U(+m[3],+m[2]-1,+m[1]);
+  return null;
+}
+const toPct = v=>{const n=toNum(v);return n==null?null:(n>1?n/100:n)};
+
+/* ===== State ===== */
+const state={raw:{},map:{},result:null,unit:''};
+
+/* ===== Pemuatan file & pemetaan kolom ===== */
+function sheetFromName(name){
+  const n=nz(name);
+  if(n.includes('kontrak')) return 'kontrak';
+  if(n.includes('penjualan')||n.includes('sales')) return 'penjualan';
+  if(n.includes('benchmark')) return 'benchmark';
+  return null;
+}
+function setSheet(key, rows){
+  const headers=[]; rows.forEach(r=>Object.keys(r).forEach(h=>{if(!headers.includes(h))headers.push(h)}));
+  state.raw[key]={headers,rows};
+  state.map[key]=autoMap(key,headers);
+}
+function autoMap(key,headers){
+  const map={}, used=new Set();
+  const fields=FIELDS[key];
+  [0,1].forEach(pass=>{
+    fields.forEach(f=>{
+      if(map[f.k]) return;
+      const h=headers.find(h=>!used.has(h)&&(pass===0 ? f.al.includes(nz(h)) : f.al.some(a=>a.length>=4&&nz(h).includes(a))));
+      if(h){map[f.k]=h;used.add(h);}
+    });
+  });
+  return map;
+}
+async function readFiles(files){
+  if(typeof XLSX==='undefined'){
+    showMsgs([{t:'err',m:'Library pembaca Excel gagal dimuat (butuh koneksi internet saat membuka halaman). Sambungkan internet lalu muat ulang halaman ini.'}]); return;
+  }
+  const unmatched=[], problems=[];
+  for(const f of files){
+    try{
+      const buf=await f.arrayBuffer();
+      const wb=XLSX.read(buf,{type:'array',cellDates:true});
+      const isCsv=/\.csv$/i.test(f.name);
+      wb.SheetNames.forEach(sn=>{
+        const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',raw:true});
+        const key=sheetFromName(isCsv?f.name:sn);
+        if(key) setSheet(key,rows); else unmatched.push({name:isCsv?f.name:sn,rows});
+      });
+    }catch(e){ problems.push(`File “${f.name}” tidak dapat dibaca: ${e.message||e}`); }
+  }
+  // sheet dengan nama lain: kenali dari isi kolomnya
+  const unknown=[];
+  unmatched.forEach(u=>{
+    if(!u.rows.length) return;
+    const headers=[]; u.rows.forEach(r=>Object.keys(r).forEach(h=>{if(!headers.includes(h))headers.push(h)}));
+    const key=Object.keys(FIELDS).find(k=>!state.raw[k]&&FIELDS[k].filter(f=>f.req).every(f=>autoMap(k,headers)[f.k]));
+    if(key) setSheet(key,u.rows); else unknown.push(u.name);
+  });
+  afterLoad();
+  const extra=problems.map(m=>({t:'err',m}));
+  if(unknown.length) extra.push({t:'warn',m:`Sheet “${unknown.join('”, “')}” tidak dikenali. Ganti nama sheet menjadi kontrak, penjualan, atau benchmark, atau pastikan kolom wajibnya ada.`});
+  if(extra.length) $('#msgs').innerHTML+=extra.map(x=>`<div class="msg ${x.t}">${esc(x.m)}</div>`).join('');
+}
+function afterLoad(){
+  $('#chips').innerHTML=Object.keys(SHEET_LABEL).map(k=>state.raw[k]
+    ?`<span class="chip ok">✓ ${k} · ${state.raw[k].rows.length} baris</span>`
+    :`<span class="chip no">✗ sheet ${k} belum ada</span>`).join('');
+  renderMaps();
+  if(Object.keys(SHEET_LABEL).every(k=>state.raw[k])) run();
+  else showMsgs([{t:'warn',m:'Lengkapi ketiga sheet (kontrak, penjualan, benchmark) untuk menjalankan review.'}]);
+}
+function renderMaps(){
+  const keys=Object.keys(state.raw); $('#mapCard').classList.toggle('hidden',!keys.length);
+  $('#maps').innerHTML=keys.map(key=>`<div><h3>Sheet “${key}”</h3>`+FIELDS[key].map(f=>{
+    const cur=state.map[key][f.k]||'';
+    return `<label><span>${esc(f.l)}${f.req?' <span class="req">*</span>':''}</span>
+      <select data-sheet="${key}" data-field="${f.k}"><option value="">— tidak ada —</option>${
+        state.raw[key].headers.map(h=>`<option ${h===cur?'selected':''} value="${esc(h)}">${esc(h)}</option>`).join('')}</select></label>`;
+  }).join('')+`</div>`).join('');
+  const k=state.raw.kontrak; const noUnit = k && !state.map.kontrak.satuan_luas;
+  $('#unitFallback').classList.toggle('hidden',!noUnit);
+  if(noUnit && !state.unit){ const h=nz(state.map.kontrak.luas||''); state.unit=h.includes('sqft')?'sqft':h.includes('m2')?'m2':''; $('#unitSel').value=state.unit; }
+}
+document.addEventListener('change',e=>{
+  const s=e.target;
+  if(s.dataset&&s.dataset.sheet){ state.map[s.dataset.sheet][s.dataset.field]=s.value; renderMaps(); }
+  if(s.id==='unitSel') state.unit=s.value;
+});
+
+/* ===== Mesin hitung (deterministik) ===== */
+function compute(){
+  const warn=[], err=[];
+  const {kontrak,penjualan,benchmark}=state.raw, M=state.map;
+  for(const key of ['kontrak','penjualan','benchmark']){
+    FIELDS[key].filter(f=>f.req&&!M[key][f.k]).forEach(f=>err.push(`Kolom wajib “${f.l}” di sheet ${key} belum dipetakan.`));
+  }
+  if(!M.kontrak.satuan_luas && !state.unit) err.push('Satuan luas belum ditentukan (m² atau sqft).');
+  const rd=toDate($('#reviewDate').value); if(rd==null) err.push('Tanggal review tidak valid.');
+  if(err.length) return {err,warn};
+
+  const rk=mkOf(rd), rdDay=new Date(rd).getUTCDate();
+  const prodMonths=[...Array(CONFIG.PROD_MONTHS)].map((_,i)=>rk-CONFIG.PROD_MONTHS+i);
+  const mgMonths=[...Array(CONFIG.MG_MONTHS)].map((_,i)=>rk-CONFIG.MG_MONTHS+i);
+  const cutoff=rd+CONFIG.SCOPE_DAYS*DAY;
+
+  // penjualan per brand per bulan
+  const sales={}; let badSales=0;
+  penjualan.rows.forEach(r=>{
+    const b=String(r[M.penjualan.brand]??'').trim().toLowerCase(), d=toDate(r[M.penjualan.bulan]), v=toNum(r[M.penjualan.penjualan]);
+    if(!b||d==null||v==null){ if(b||d!=null||String(r[M.penjualan.penjualan]).trim()) badSales++; return; }
+    const mk=mkOf(d); (sales[b]??={})[mk]=(sales[b][mk]||0)+v;
+  });
+  if(badSales) warn.push(`${badSales} baris penjualan tidak valid (brand/bulan/nilai kosong atau tidak terbaca) diabaikan.`);
+
+  // benchmark
+  const bench={};
+  benchmark.rows.forEach(r=>{
+    const c=nz(r[M.benchmark.kategori]??''); if(!c) return;
+    bench[c]={b:toNum(r[M.benchmark.benchmark_produktivitas]), m:toPct(r[M.benchmark.margin_minimum])};
+  });
+
+  const rows=[]; let outScope=0; const seen={};
+  kontrak.rows.forEach(r=>{
+    const brand=String(r[M.kontrak.brand]??'').trim(); if(!brand) return;
+    const bk=brand.toLowerCase(), notes=[];
+    const end=toDate(r[M.kontrak.tanggal_berakhir]);
+    if(end==null){ warn.push(`${brand}: tanggal berakhir tidak valid, kontrak dilewati.`); return; }
+    if(end>cutoff){ outScope++; return; }
+    seen[bk]=(seen[bk]||0)+1; if(seen[bk]>1) notes.push('brand muncul lebih dari satu kali di sheet kontrak');
+    if(end<rd) notes.push(`kontrak sudah berakhir ${Math.round((rd-end)/DAY)} hari lalu`);
+
+    // luas
+    let area=toNum(r[M.kontrak.luas]);
+    const uraw=M.kontrak.satuan_luas?String(r[M.kontrak.satuan_luas]).toLowerCase():state.unit;
+    const unit=/sq|ft/.test(uraw)?'sqft':/m/.test(uraw)?'m2':'';
+    if(area==null||area<=0){ area=null; notes.push('luas nol/tidak valid'); }
+    else if(!unit){ area=null; notes.push('satuan luas tidak dikenali'); }
+    else if(unit==='sqft') area=area/CONFIG.SQFT_PER_M2;
+
+    // penjualan & awal kontrak
+    const s=sales[bk]||{}, smk=Object.keys(s).map(Number).sort((a,b)=>a-b);
+    let start=toDate(r[M.kontrak.tanggal_mulai]);
+    if(start==null){ if(smk.length){ start=mkStart(smk[0]); notes.push(`tanggal mulai kosong (dipakai bulan penjualan pertama: ${fmtMonth(smk[0])})`);} else notes.push('tanggal mulai kosong dan tidak ada data penjualan'); }
+    if(!smk.length) notes.push('tidak ada data penjualan untuk brand ini');
+
+    let isNew=false;
+    if(start!=null){
+      const sd=new Date(start), ds=new Date(rd);
+      const ma=(ds.getUTCFullYear()-sd.getUTCFullYear())*12+(ds.getUTCMonth()-sd.getUTCMonth())-(rdDay<sd.getUTCDate()?1:0);
+      isNew=ma<CONFIG.NEW_MONTHS;
+    }
+
+    // produktivitas & indeks
+    const used=prodMonths.filter(mk=>(s[mk]||0)>0);
+    const avg=used.length?used.reduce((a,mk)=>a+s[mk],0)/used.length:null;
+    const prod=(avg!=null&&area)?avg/area:null;
+    const cat=String(r[M.kontrak.kategori]??'').trim(), bm=bench[nz(cat)];
+    let b=null, mmin=null;
+    if(!bm) notes.push(`kategori “${cat||'(kosong)'}” tidak ada di benchmark`);
+    else { b=bm.b; mmin=bm.m; if(!b||b<=0){ b=null; notes.push(`benchmark kategori “${cat}” kosong/nol`);} if(mmin==null) notes.push(`margin minimum kategori “${cat}” kosong`); }
+    const idx=(prod!=null&&b)?prod/b:null;
+    if(idx==null && !isNew) notes.push('indeks tidak dapat dihitung');
+    if(avg==null && smk.length) notes.push(`tidak ada penjualan pada ${CONFIG.PROD_MONTHS} bulan kalender penuh terakhir`);
+
+    // margin & MG
+    const margin=toPct(r[M.kontrak.margin_mds]); if(margin==null) notes.push('margin MDS kosong');
+    const marginLow=margin!=null&&mmin!=null&&margin<mmin;
+    const mg=M.kontrak.minimum_guarantee?toNum(r[M.kontrak.minimum_guarantee]):null;
+    let shortfall=null;
+    if(mg!=null){
+      shortfall=0; const missing=[];
+      mgMonths.forEach(mk=>{
+        const active=(start==null||start<=mkEnd(mk))&&end>=mkStart(mk); if(!active) return;
+        if(s[mk]==null) missing.push(fmtMonth(mk));
+        shortfall+=Math.max(0,mg-(s[mk]||0));
+      });
+      if(missing.length) notes.push(`tidak ada data penjualan ${missing.join(', ')} (dihitung shortfall penuh; pastikan bukan data yang belum masuk)`);
+    } else notes.push('MG tidak diisi, shortfall tidak dihitung');
+
+    // rekomendasi
+    let rec,type=null,prio=false;
+    if(isNew) rec=REC.BARU;
+    else if(idx==null) rec=REC.NA;
+    else if(idx>=CONFIG.T_HIGH){ rec=REC.TAMBAH; type='tambah'; prio=true; }
+    else if(idx>=CONFIG.T_MID){ rec=marginLow?REC.RENEGO_MARGIN:REC.PERPANJANG; }
+    else if(idx>=CONFIG.T_LOW){ rec=REC.RENEGO; type='renego'; prio=true; }
+    else { rec=REC.KELUAR; type='keluar'; prio=true; }
+    if(marginLow && rec!==REC.RENEGO_MARGIN && rec!==REC.NA) notes.push(`temuan: margin MDS ${pct(margin)} di bawah minimum kategori ${pct(mmin)}`);
+    if(isNew && shortfall>0) notes.push(`temuan: brand baru dengan shortfall MG ${rp(shortfall)}`);
+
+    rows.push({brand,kategori:cat,tglMulai:start,tglBerakhir:end,sisaHari:Math.round((end-rd)/DAY),areaM2:area,avg,prod,bench:b,idx,
+      margin,marginMin:mmin,mg,shortfall,isNew,rec,type,prio,notes,monthsUsed:used.length});
+  });
+
+  rows.sort((a,b)=>(b.shortfall||0)-(a.shortfall||0)||(a.idx??9)-(b.idx??9));
+  const prioRows=rows.filter(r=>r.prio);
+  const dist={}; rows.forEach(r=>dist[r.rec]=(dist[r.rec]||0)+1);
+  const summary={
+    reviewDate:rd, total:rows.length, outScope, prio:prioRows.length, dist,
+    totalShortfall:rows.reduce((a,r)=>a+(r.shortfall||0),0),
+    expired:rows.filter(r=>r.sisaHari<0).length, withNotes:rows.filter(r=>r.notes.length).length
+  };
+  return {rows,summary,warn,err:[]};
+}
+
+/* ===== Rendering ===== */
+function showMsgs(list){ $('#msgs').innerHTML=list.map(x=>`<div class="msg ${x.t}">${esc(x.m)}</div>`).join(''); }
+function run(){
+  if(!Object.keys(SHEET_LABEL).every(k=>state.raw[k])){ showMsgs([{t:'err',m:'Unggah data terlebih dahulu (kontrak, penjualan, benchmark).'}]); return; }
+  const res=compute();
+  if(res.err.length){ state.result=null; $('#results').classList.add('hidden'); showMsgs(res.err.map(m=>({t:'err',m}))); return; }
+  state.result=res;
+  showMsgs([{t:'info',m:`Tanggal review: ${fmtDate(res.summary.reviewDate)} · cakupan: kontrak berakhir ≤ ${CONFIG.SCOPE_DAYS} hari sejak tanggal review.`},...res.warn.map(m=>({t:'warn',m}))]);
+  $('#results').classList.remove('hidden');
+  renderSummary(); renderTable(); renderBriefs();
+}
+function recTag(r){return `<span class="tag ${REC_TAG[r]}">${esc(r)}</span>`}
+
+function chatSummary(){
+  const {summary:s,rows}=state.result;
+  const lines=[`Review kontrak konsinyasi — tanggal review ${fmtDate(s.reviewDate)}`,
+    `• Kontrak direview: ${s.total} (di luar cakupan: ${s.outScope})`,
+    `• Sebaran rekomendasi: `+REC_ORDER.filter(r=>s.dist[r]).map(r=>`${r} ${s.dist[r]}`).join('; '),
+    `• Total shortfall MG ${CONFIG.MG_MONTHS} bulan terakhir: ${rp(s.totalShortfall)}`,
+    `• Brand prioritas (${s.prio}): `+(rows.filter(r=>r.prio).map(r=>`${r.brand} (${r.rec}, shortfall ${rp(r.shortfall)})`).join('; ')||'tidak ada'),
+    `• Catatan data: ${s.withNotes} kontrak memiliki catatan`];
+  return lines.join('\n');
+}
+function renderSummary(){
+  const {summary:s}=state.result, max=Math.max(...Object.values(s.dist),1);
+  $('#panel-ringkasan').innerHTML=`
+  <div class="card"><div class="stats">
+    <div class="stat"><b>${s.total}</b><span>kontrak direview</span></div>
+    <div class="stat"><b>${s.prio}</b><span>brand prioritas (wajib brief)</span></div>
+    <div class="stat"><b>${rp(s.totalShortfall)}</b><span>total shortfall MG ${CONFIG.MG_MONTHS} bulan terakhir</span></div>
+    <div class="stat"><b>${s.expired}</b><span>kontrak sudah lewat masa berlaku</span></div>
+  </div></div>
+  <div class="card"><h2>Sebaran rekomendasi</h2>${
+    REC_ORDER.filter(r=>s.dist[r]).map(r=>`<div class="bar"><span>${recTag(r)}</span><i style="width:${s.dist[r]/max*100}%"></i><b>${s.dist[r]}</b></div>`).join('')}</div>
+  <div class="card"><h2>Brand prioritas</h2>${state.result.rows.filter(r=>r.prio).length?`<div class="tablewrap"><table><tr><th>#</th><th>Brand</th><th>Rekomendasi</th><th class="n">Indeks</th><th class="n">Shortfall MG</th><th>Berakhir</th></tr>${
+    state.result.rows.filter(r=>r.prio).map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.brand)}</b></td><td>${recTag(r.rec)}</td><td class="n">${pct(r.idx)}</td><td class="n">${rp(r.shortfall)}</td><td>${fmtDate(r.tglBerakhir)}</td></tr>`).join('')}</table></div>`:'<p>Tidak ada brand prioritas.</p>'}</div>
+  <div class="card"><h2>Ringkasan chat</h2><pre style="white-space:pre-wrap;font:inherit;margin:0 0 12px" id="chatTxt">${esc(chatSummary())}</pre>
+    <div class="row"><button id="btnCopy">Salin ringkasan</button><button class="primary" id="btnXlsx">Unduh Excel hasil review</button></div></div>`;
+  $('#btnCopy').onclick=()=>{navigator.clipboard.writeText(chatSummary()).then(()=>{$('#btnCopy').textContent='Tersalin ✓'})};
+  $('#btnXlsx').onclick=exportXlsx;
+}
+function renderTable(){
+  const rows=state.result.rows;
+  $('#panel-hasil').innerHTML=`<div class="card"><div class="tablewrap"><table><tr>
+    <th>Brand</th><th>Kategori</th><th>Berakhir</th><th class="n">Sisa hari</th><th class="n">Luas (m²)</th><th class="n">Rata² penjualan</th><th class="n">Produktivitas</th><th class="n">Benchmark</th><th class="n">Indeks</th>
+    <th class="n">Margin</th><th class="n">Min.</th><th class="n">MG</th><th class="n">Shortfall MG</th><th>Rekomendasi</th><th>Prioritas</th><th>Catatan</th></tr>${
+    rows.map(r=>`<tr><td><b>${esc(r.brand)}</b>${r.isNew?' <span class="tag t-info">baru</span>':''}</td><td>${esc(r.kategori)}</td><td>${fmtDate(r.tglBerakhir)}</td><td class="n">${r.sisaHari}</td>
+    <td class="n">${num(r.areaM2)}</td><td class="n">${rp(r.avg)}</td><td class="n">${rp(r.prod)}</td><td class="n">${rp(r.bench)}</td><td class="n"><b>${pct(r.idx)}</b></td>
+    <td class="n">${pct(r.margin)}</td><td class="n">${pct(r.marginMin)}</td><td class="n">${rp(r.mg)}</td><td class="n">${rp(r.shortfall)}</td>
+    <td>${recTag(r.rec)}</td><td>${r.prio?'<span class="tag t-bad">Ya</span>':'Tidak'}</td><td class="wrap">${r.notes.map(esc).join('; ')||'—'}</td></tr>`).join('')}</table></div></div>`;
+}
+
+/* ===== Brief negosiasi ===== */
+function briefHTML(r,rank){
+  const t=r.type, avg=r.avg, bn=r.bench;
+  const mgS=r1m(avg*CONFIG.MG_RATIO), mT=Math.max((r.margin??r.marginMin??0)+CONFIG.MARGIN_STEP,r.marginMin??0);
+  const aOpt=avg/bn, a80=avg/(bn*CONFIG.T_MID), add=r.areaM2*CONFIG.ADD_AREA;
+  let posisi,opsi,walk;
+  if(t==='tambah'){
+    posisi=['Kuat','Produktivitas jauh di atas benchmark; MDS punya daya tawar untuk meminta imbal hasil lebih baik atas ruang tambahan.'];
+    opsi=[`Tambah ruang ±${num(add)} m² dengan margin MDS naik ke ${pct(mT)} dan MG baru ${rp(mgS)} per bulan.`,
+          `Tambah ruang ±${num(add)} m² dengan margin tetap ${pct(r.margin)}, namun MG naik ke ${rp(mgS)} per bulan.`,
+          `Perpanjang pada area saat ini (${num(r.areaM2)} m²) tanpa ruang tambahan, syarat dan margin tetap.`];
+    walk=`Tidak menambah area bila margin di bawah ${pct(r.margin??r.marginMin)} atau MG baru di bawah ${rp(mgS)}; tetap perpanjang di area saat ini.`;
+  } else if(t==='renego'){
+    posisi=['Sedang','Produktivitas di bawah benchmark namun masih layak dipertahankan bila area/margin disesuaikan.'];
+    opsi=[`Kurangi area ke ±${num(aOpt)} m² (setara indeks 100%) dan naikkan margin ke ${pct(mT)}.`,
+          `Area tetap ${num(r.areaM2)} m², margin naik ke ${pct(mT)} dan MG baru ${rp(mgS)} per bulan.`,
+          `Area tetap, margin tetap, namun MG baru ${rp(mgS)} per bulan sebagai jaminan.`];
+    walk=`Tidak memperpanjang bila area akhir > ${num(a80)} m² (setara indeks ${pct(CONFIG.T_MID)}), kecuali margin ≥ ${pct(mT)} dan MG ≥ ${rp(mgS)}.`;
+  } else {
+    posisi=['Kuat untuk keluar','Produktivitas jauh di bawah benchmark; ruang ini lebih produktif bila diisi brand lain.'];
+    opsi=[`Tidak diperpanjang: brand keluar pada ${fmtDate(r.tglBerakhir)}${r.shortfall>0?` dan shortfall MG ${rp(r.shortfall)} diselesaikan`:''}.`,
+          `Perpanjang bersyarat 6 bulan dengan area dikurangi ke ±${num(aOpt)} m², margin ${pct(mT)}, MG ${rp(mgS)}.`,
+          `Perpanjang bersyarat 3 bulan dengan area ≤ ${num(a80)} m² tanpa insentif tambahan, lalu dievaluasi ulang.`];
+    walk=`Keluar bila area akhir > ${num(a80)} m² atau MG baru < ${rp(mgS)} atau margin < ${pct(r.marginMin??r.margin)}.`;
+  }
+  const lev=r.shortfall>0?`<div class="leverage"><b>Alat tawar:</b> shortfall MG ${CONFIG.MG_MONTHS} bulan terakhir ${rp(r.shortfall)} teridentifikasi. Pastikan status penagihannya dengan Finance/AR sebelum negosiasi.</div>`:'';
+  const gap=r.margin!=null&&r.marginMin!=null?`${pct(r.margin)} (min. ${pct(r.marginMin)}${r.margin<r.marginMin?' — di bawah minimum':''})`:pct(r.margin);
+  return `<section class="brief">
+    <div class="meta">Prioritas #${rank} · Tanggal review ${fmtDate(state.result.summary.reviewDate)} · RAHASIA — hanya untuk tim Consignment, buyer, dan atasan</div>
+    <h2>${esc(r.brand)} <small style="font-weight:400;color:#6b6a65">· ${esc(r.kategori)}</small></h2>
+    <p style="margin:6px 0 12px"><span class="tag ${REC_TAG[r.rec]}">${esc(r.rec)}</span> &nbsp; Kontrak berakhir ${fmtDate(r.tglBerakhir)} (${r.sisaHari<0?`${-r.sisaHari} hari lalu`:`${r.sisaHari} hari lagi`})</p>
+    <h3>Data kinerja</h3>
+    <table>
+      <tr><th>Luas</th><td>${num(r.areaM2)} m²</td><th>Rata² penjualan ${r.monthsUsed} bln</th><td>${rp(r.avg)}</td></tr>
+      <tr><th>Produktivitas</th><td>${rp(r.prod)} /m²/bln</td><th>Benchmark kategori</th><td>${rp(r.bench)} /m²/bln</td></tr>
+      <tr><th>Indeks</th><td><b>${pct(r.idx)}</b></td><th>Margin MDS</th><td>${gap}</td></tr>
+      <tr><th>MG per bulan</th><td>${rp(r.mg)}</td><th>Shortfall MG ${CONFIG.MG_MONTHS} bln</th><td>${rp(r.shortfall)}</td></tr>
+    </table>
+    ${lev}
+    <h3>Posisi MDS: ${posisi[0]}</h3><p style="margin:4px 0">${posisi[1]}</p>
+    <h3>Opsi negosiasi (urut dari paling disukai MDS)</h3><ol>${opsi.map(o=>`<li>${o}</li>`).join('')}</ol>
+    <div class="walk"><div class="lbl">BATAS WALK-AWAY — USULAN — perlu persetujuan atasan</div><div style="margin-top:4px">${walk}</div></div>
+    ${r.notes.length?`<p style="font-size:12.5px;color:#6b6a65;margin-top:12px"><b>Catatan data:</b> ${r.notes.map(esc).join('; ')}</p>`:''}
+  </section>`;
+}
+function renderBriefs(){
+  const p=state.result.rows.filter(r=>r.prio&&r.avg!=null&&r.bench);
+  $('#panel-brief').innerHTML=`<div class="card"><div class="row"><span>${p.length} brief, satu halaman per brand, urut dari shortfall/risiko terbesar.</span><button class="primary" id="btnPrint">Cetak / simpan PDF</button></div>
+    <p class="sub" style="margin:8px 0 0">Angka usulan (MG ≈ ${pct(CONFIG.MG_RATIO)} rata-rata penjualan, kenaikan margin +${num(CONFIG.MARGIN_STEP*100)} poin, tambah area ${pct(CONFIG.ADD_AREA)}) adalah asumsi di <code>CONFIG</code>; sesuaikan bila kebijakan berbeda.</p></div>`
+    +(p.length?p.map((r,i)=>briefHTML(r,i+1)).join(''):'<div class="card">Tidak ada brand prioritas.</div>');
+  const b=$('#btnPrint'); if(b) b.onclick=()=>{setTab('brief');window.print()};
+}
+
+/* ===== Ekspor Excel ===== */
+function exportXlsx(){
+  const {rows,summary:s}=state.result;
+  const head=['Brand','Kategori','Tanggal Mulai','Tanggal Berakhir','Sisa Hari','Luas (m2)','Rata-rata Penjualan 6 Bln (Rp)','Produktivitas (Rp/m2/bln)','Benchmark (Rp/m2/bln)','Indeks','Margin MDS','Margin Minimum','MG (Rp/bln)','Shortfall MG 3 Bln (Rp)','Brand Baru','Rekomendasi','Prioritas','catatan'];
+  const date=ts=>ts==null?null:new Date(ts+12*3600e3);
+  const aoa=[head,...rows.map(r=>[r.brand,r.kategori,date(r.tglMulai),date(r.tglBerakhir),r.sisaHari,r.areaM2,r.avg,r.prod,r.bench,r.idx,r.margin,r.marginMin,r.mg,r.shortfall,r.isNew?'Ya':'Tidak',r.rec,r.prio?'Ya':'Tidak',r.notes.join('; ')])];
+  const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true});
+  const fm={2:'dd-mmm-yyyy',3:'dd-mmm-yyyy',5:'0.0',6:'"Rp "#,##0',7:'"Rp "#,##0',8:'"Rp "#,##0',9:'0.0%',10:'0.0%',11:'0.0%',12:'"Rp "#,##0',13:'"Rp "#,##0'};
+  for(let R=1;R<aoa.length;R++) for(const c in fm){const cell=ws[XLSX.utils.encode_cell({r:R,c:+c})]; if(cell&&cell.v!=null) cell.z=fm[c];}
+  ws['!cols']=head.map((h,i)=>({wch:i===17?70:i===15?34:Math.max(14,h.length+2)}));
+  const sum=[['Ringkasan Review Kontrak Konsinyasi'],['Tanggal review',date(s.reviewDate)],['Kontrak direview',s.total],['Di luar cakupan',s.outScope],['Brand prioritas',s.prio],
+    ['Total shortfall MG 3 bln (Rp)',s.totalShortfall],[],['Rekomendasi','Jumlah'],...REC_ORDER.filter(r=>s.dist[r]).map(r=>[r,s.dist[r]]),[],['Brand prioritas','Rekomendasi','Shortfall MG (Rp)'],
+    ...rows.filter(r=>r.prio).map(r=>[r.brand,r.rec,r.shortfall])];
+  const ws2=XLSX.utils.aoa_to_sheet(sum,{cellDates:true});
+  if(ws2.B2) ws2.B2.z='dd-mmm-yyyy'; if(ws2.B6) ws2.B6.z='"Rp "#,##0';
+  ws2['!cols']=[{wch:34},{wch:38},{wch:20}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Hasil Review'); XLSX.utils.book_append_sheet(wb,ws2,'Ringkasan');
+  XLSX.writeFile(wb,`hasil_review_${new Date(s.reviewDate).toISOString().slice(0,10)}.xlsx`);
+}
+
+/* ===== Data contoh (6 brand fiktif, mencakup tiap aturan) ===== */
+function sampleData(){
+  const D=(y,m,d)=>new Date(y,m-1,d,12);
+  const kontrak=[
+    {Brand:'Aurora Beauty',Kategori:'Kosmetik','Tgl Mulai':D(2022,2,1),'Tgl Akhir':D(2027,1,31),Luas:20,Satuan:'m2','Margin MDS (%)':32,'MG/bln':400e6},
+    {Brand:'Batik Nusantara',Kategori:'Fashion','Tgl Mulai':D(2021,3,1),'Tgl Akhir':D(2027,2,15),Luas:30,Satuan:'m2','Margin MDS (%)':30,'MG/bln':400e6},
+    {Brand:'Citra Footwear',Kategori:'Sepatu','Tgl Mulai':D(2022,6,1),'Tgl Akhir':D(2027,2,28),Luas:645.8,Satuan:'sqft','Margin MDS (%)':24,'MG/bln':800e6},
+    {Brand:'Delta Gadget',Kategori:'Elektronik','Tgl Mulai':D(2021,8,1),'Tgl Akhir':D(2027,1,15),Luas:25,Satuan:'m2','Margin MDS (%)':14,'MG/bln':900e6},
+    {Brand:'Elok Home',Kategori:'Fashion','Tgl Mulai':D(2020,1,1),'Tgl Akhir':D(2026,11,20),Luas:40,Satuan:'m2','Margin MDS (%)':31,'MG/bln':500e6},
+    {Brand:'Fresh Kids',Kategori:'Fashion','Tgl Mulai':'','Tgl Akhir':D(2027,2,10),Luas:15,Satuan:'m2','Margin MDS (%)':27,'MG/bln':150e6}
+  ];
+  const f=[0.95,1.02,1.0,1.05,0.98,1.0], mm=['2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'];
+  const base={'Aurora Beauty':700e6,'Batik Nusantara':520e6,'Citra Footwear':1150e6,'Delta Gadget':700e6,'Elok Home':300e6};
+  const penjualan=[];
+  Object.entries(base).forEach(([b,v])=>mm.forEach((m,i)=>penjualan.push({Brand:b,Bulan:m,'Penjualan (Rp)':Math.round(v*f[i%6])})));
+  ['2026-09','2026-10','2026-11'].forEach((m,i)=>penjualan.push({Brand:'Fresh Kids',Bulan:m,'Penjualan (Rp)':Math.round(130e6*f[i])}));
+  const benchmark=[
+    {Kategori:'Kosmetik','Benchmark Produktivitas (Rp/m2/bln)':25e6,'Margin Minimum (%)':30},
+    {Kategori:'Fashion','Benchmark Produktivitas (Rp/m2/bln)':18e6,'Margin Minimum (%)':28},
+    {Kategori:'Sepatu','Benchmark Produktivitas (Rp/m2/bln)':20e6,'Margin Minimum (%)':27},
+    {Kategori:'Elektronik','Benchmark Produktivitas (Rp/m2/bln)':40e6,'Margin Minimum (%)':15}
+  ];
+  return {kontrak,penjualan,benchmark};
+}
+
+/* ===== Wiring ===== */
+function setTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['ringkasan','hasil','brief'].forEach(k=>$('#panel-'+k).classList.toggle('hidden',k!==t));
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+const drop=$('#drop'), fileIn=$('#file');
+drop.onclick=()=>fileIn.click();
+fileIn.onchange=async()=>{const fs=[...fileIn.files]; fileIn.value=''; await readFiles(fs);};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>readFiles([...e.dataTransfer.files]));
+$('#btnRun').onclick=run;
+$('#btnSample').onclick=()=>{
+  const s=sampleData(); state.raw={}; state.map={}; state.unit='';
+  $('#reviewDate').value='2026-12-01';
+  Object.entries(s).forEach(([k,rows])=>setSheet(k,rows)); afterLoad();
+};
+$('#btnSampleDl').onclick=()=>{
+  const s=sampleData(), wb=XLSX.utils.book_new();
+  Object.entries(s).forEach(([k,rows])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),k));
+  XLSX.writeFile(wb,'contoh_data.xlsx');
+};
+(function(){const n=new Date(); $('#reviewDate').value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`;})();
+</script>
+</body>
+</html>
