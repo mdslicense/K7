@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Kontrak Konsinyasi — Otomasi SOP Bulanan</title>
+<meta name="description" content="Review semua kontrak konsinyasi yang berakhir dalam 90 hari dengan aturan baku, lalu dapatkan brief negosiasi satu halaman per brand prioritas. Data diproses di browser Anda.">
+<style>
+:root{
+  --bg:#faf9f6; --card:#ffffff; --ink:#1b1b19; --muted:#64635d; --line:#e4e2db;
+  --accent:#1f4fd8; --accent-ink:#fff; --soft:#eaf0fe; --ok:#17794a; --warn:#a15c00; --bad:#b3261e;
+  --ok-bg:#e3f4ea; --warn-bg:#fdf0d9; --bad-bg:#fbe5e3; --dark:#101a33; --dark-ink:#eef2ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#131312; --card:#1d1d1b; --ink:#ecebe6; --muted:#a3a29a; --line:#33322e;
+  --accent:#7aa2ff; --accent-ink:#0b1020; --soft:#1b2745; --ok:#5fd39a; --warn:#f0b35a; --bad:#ff8f86;
+  --ok-bg:#16301f; --warn-bg:#352a12; --bad-bg:#3a1c1a; --dark:#0a1020; --dark-ink:#eef2ff;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--accent)}
+nav .links{display:flex;gap:22px;align-items:center;font-size:14.5px}
+nav .links a{color:var(--muted);text-decoration:none} nav .links a:hover{color:var(--ink)}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:hover{filter:brightness(.96)}
+.hero{padding:72px 0 56px}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);padding:4px 12px;border-radius:99px;margin-bottom:16px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.025em;margin:0 0 18px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 26px;max-width:540px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13.5px;color:var(--muted);margin-top:14px}
+/* mock brief */
+.mock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 18px 50px -24px rgba(16,26,51,.35)}
+.mock .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.mock h3{margin:0 0 4px;font-size:19px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.t-warn{background:var(--warn-bg);color:var(--warn)} .t-ok{background:var(--ok-bg);color:var(--ok)} .t-bad{background:var(--bad-bg);color:var(--bad)}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}
+.kpis div{background:var(--soft);border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}
+.kpis b{display:block;font-size:17px;color:var(--ink)}
+.walkbox{border:2px solid var(--bad);border-radius:10px;padding:10px 12px;font-size:13px;background:var(--bad-bg)}
+.walkbox b{color:var(--bad);font-size:11.5px;letter-spacing:.03em}
+section{padding:60px 0}
+.sec-h{max-width:640px;margin:0 0 34px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+.sec-h p{color:var(--muted);margin:0;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stat b{display:block;font-size:30px;letter-spacing:-.02em;color:var(--accent)}
+.stat span{color:var(--muted);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative}
+.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:17px} .step p{margin:0;color:var(--muted);font-size:15px}
+.step .by{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--accent)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.f{padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.f h3{margin:0 0 6px;font-size:16.5px} .f p{margin:0;color:var(--muted);font-size:15px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:none}
+.privacy{background:var(--dark);color:var(--dark-ink);border-radius:20px;padding:44px}
+.privacy h2{color:var(--dark-ink)} .privacy p{color:#b9c4e6;max-width:640px}
+.privacy ul{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.privacy li::before{content:"✓ ";color:#7ee0ad;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600} details p{margin:10px 0 0;color:var(--muted)}
+.final{text-align:center;background:var(--soft);border-radius:20px;padding:52px 24px}
+.final h2{margin-bottom:8px} .final p{color:var(--muted);margin:0 0 22px}
+footer{padding:34px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
+@media (max-width:860px){
+  .hero .grid{grid-template-columns:1fr} .stats{grid-template-columns:1fr 1fr}
+  .steps,.feat{grid-template-columns:1fr} .privacy ul{grid-template-columns:1fr} .privacy{padding:28px 22px}
+  nav .links a:not(.btn){display:none} .hero{padding-top:44px}
+}
+</style>
+</head>
+<body>
+<nav><div class="w">
+  <a class="logo" href="#">Review<span>Konsinyasi</span></a>
+  <div class="links"><a href="#cara-kerja">Cara kerja</a><a href="#aturan">Aturan</a><a href="#keamanan">Keamanan</a><a href="#faq">FAQ</a><a class="btn p" href="review-kontrak.html">Buka aplikasi</a></div>
+</div></nav>
+
+<header class="hero"><div class="w grid">
+  <div>
+    <span class="eyebrow">Untuk tim Consignment &amp; Space Management</span>
+    <h1>Dari data kontrak ke brief negosiasi, dalam hitungan jam.</h1>
+    <p class="lead">Setiap tanggal 1, semua kontrak konsinyasi yang berakhir dalam 90 hari direview dengan aturan baku. Brand prioritas langsung mendapat brief satu halaman lengkap dengan angka, opsi, dan batas walk-away.</p>
+    <div class="cta"><a class="btn p" href="review-kontrak.html">Mulai review sekarang</a><a class="btn" href="#cara-kerja">Lihat cara kerja</a></div>
+    <p class="note">Gratis dipakai · tanpa instalasi · data tidak meninggalkan browser Anda</p>
+  </div>
+  <div class="mock" aria-label="Contoh tampilan brief">
+    <div class="top"><span>Prioritas #1 · 1 Desember 2026</span><span>RAHASIA</span></div>
+    <h3>Delta Gadget <small style="font-weight:400;color:var(--muted)">· Elektronik</small></h3>
+    <span class="tag t-warn">Renegosiasi (area/margin)</span>
+    <div class="kpis"><div><b>70,0%</b>Indeks</div><div><b>25 m²</b>Luas</div><div><b>Rp 621 jt</b>Shortfall MG</div></div>
+    <p style="font-size:13.5px;margin:0 0 10px"><b>Opsi 1:</b> kurangi area ke ±17,5 m² dan naikkan margin ke 16,0%.</p>
+    <div class="walkbox"><b>BATAS WALK-AWAY — USULAN</b><br>Perlu persetujuan atasan sebelum dipakai.</div>
+  </div>
+</div></header>
+
+<section style="padding-top:20px"><div class="w">
+  <div class="stats">
+    <div class="stat"><b>100%</b><span>kontrak ≤ 90 hari tercakup tiap bulan</span></div>
+    <div class="stat"><b>0 selisih</b><span>hitungan sama setiap bulan dan analis</span></div>
+    <div class="stat"><b>≤ 1 hari</b><span>target waktu dari data masuk ke brief</span></div>
+    <div class="stat"><b>3 bulan</b><span>shortfall MG terlacak sebagai alat tawar</span></div>
+  </div>
+  <p class="note">Angka di atas adalah target dari PRD, bukan hasil pengukuran.</p>
+</div></section>
+
+<section id="masalah"><div class="w">
+  <div class="sec-h"><h2>Spreadsheet manual membuat angka berbeda-beda</h2>
+  <p>Hitungan produktivitas, indeks, margin, dan shortfall MG bisa berbeda antar bulan dan antar analis. Shortfall yang belum ditagih juga mudah terlewat, padahal itu alat tawar dalam negosiasi.</p></div>
+  <div class="feat">
+    <div class="f"><h3>Konsisten</h3><p>Satu mesin hitung deterministik. Input dan tanggal review yang sama selalu menghasilkan angka yang sama.</p></div>
+    <div class="f"><h3>Transparan</h3><p>Data janggal ditulis di kolom catatan, tidak ditambal diam-diam: benchmark kosong, luas nol, kontrak sudah lewat.</p></div>
+    <div class="f"><h3>Siap negosiasi</h3><p>Brief urut dari shortfall/risiko terbesar, dengan tiga opsi dan walk-away yang tetap menunggu persetujuan atasan.</p></div>
+  </div>
+</div></section>
+
+<section id="cara-kerja"><div class="w">
+  <div class="sec-h"><h2>Cara kerja</h2><p>Tiga langkah untuk analis. Semua angka dihitung skrip, bukan ditebak.</p></div>
+  <div class="steps">
+    <div class="step"><h3>Unggah satu file Excel</h3><p>Sheet <b>kontrak</b>, <b>penjualan</b>, dan <b>benchmark</b>. Nama kolom Anda dipetakan otomatis dan bisa dikoreksi sebelum dihitung.</p><span class="by">Analis</span></div>
+    <div class="step"><h3>Review otomatis</h3><p>Tanggal review ditampilkan, cakupan 90 hari ditentukan, lalu produktivitas, indeks, dan shortfall MG dihitung per kontrak.</p><span class="by">Mesin hitung</span></div>
+    <div class="step"><h3>Unduh hasil &amp; brief</h3><p>Excel hasil review, ringkasan untuk atasan, dan brief PDF satu halaman per brand prioritas.</p><span class="by">Analis → atasan</span></div>
+  </div>
+</div></section>
+
+<section id="aturan"><div class="w">
+  <div class="sec-h"><h2>Aturan rekomendasi yang baku</h2><p>Indeks = produktivitas ÷ benchmark kategori. Ambang bisa diubah di satu tempat.</p></div>
+  <div class="tablewrap"><table>
+    <tr><th>Kondisi</th><th>Rekomendasi</th><th>Brief</th></tr>
+    <tr><td>Brand baru (aktif &lt; 6 bulan)</td><td><span class="tag t-ok">Perpanjang sementara 6 bulan</span></td><td>Tidak</td></tr>
+    <tr><td>Indeks ≥ 120%</td><td><span class="tag t-ok">Perpanjang + usulkan tambah area</span></td><td>Ya</td></tr>
+    <tr><td>Indeks 80% – &lt;120%</td><td><span class="tag t-ok">Perpanjang</span> <span class="tag t-warn">atau renegosiasi margin bila di bawah minimum</span></td><td>Tidak</td></tr>
+    <tr><td>Indeks 60% – &lt;80%</td><td><span class="tag t-warn">Renegosiasi (area/margin)</span></td><td>Ya</td></tr>
+    <tr><td>Indeks &lt; 60%</td><td><span class="tag t-bad">Tidak diperpanjang / kurangi area</span></td><td>Ya</td></tr>
+  </table></div>
+</div></section>
+
+<section id="keamanan"><div class="w">
+  <div class="privacy">
+    <h2>Data penjualan dan margin tetap di tangan Anda</h2>
+    <p>Aplikasi berjalan sepenuhnya di browser. File yang Anda unggah dibaca dan dihitung di komputer Anda sendiri, tidak dikirim ke server mana pun.</p>
+    <ul>
+      <li>Tidak ada unggahan ke server</li>
+      <li>Keputusan akhir tetap di atasan</li>
+      <li>Walk-away selalu berlabel “USULAN”</li>
+      <li>Antarmuka dan angka dalam format Indonesia</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="faq"><div class="w">
+  <div class="sec-h"><h2>Pertanyaan umum</h2></div>
+  <details><summary>Apakah ini menggantikan keputusan perpanjangan kontrak?</summary><p>Tidak. Aplikasi hanya memberi rekomendasi dan bahan negosiasi. Keputusan perpanjangan dan batas walk-away tetap disetujui atasan.</p></details>
+  <details><summary>Format file apa yang didukung?</summary><p>Satu file Excel (.xlsx) dengan tiga sheet, atau tiga file CSV bernama kontrak, penjualan, dan benchmark. Nama kolom bebas; aplikasi memetakannya dan Anda bisa mengoreksinya.</p></details>
+  <details><summary>Apakah shortfall MG ditagih otomatis?</summary><p>Tidak. Shortfall 3 bulan terakhir dihitung dan ditampilkan sebagai alat tawar serta daftar untuk Finance/AR. Penagihan tetap dilakukan manual.</p></details>
+  <details><summary>Apakah ini sistem manajemen kontrak?</summary><p>Bukan. Aplikasi tidak menyimpan dokumen kontrak maupun tanda tangan.</p></details>
+</div></section>
+
+<section><div class="w"><div class="final">
+  <h2>Siap review kontrak bulan ini?</h2>
+  <p>Coba dulu dengan data contoh, lalu unggah file Anda sendiri.</p>
+  <a class="btn p" href="review-kontrak.html">Buka aplikasi</a>
+</div></div></section>
+
+<footer><div class="w">Review Kontrak Konsinyasi · Consignment &amp; Space Management · Dokumen internal, bukan untuk disebarkan di luar tim</div></footer>
+</body>
+</html>
